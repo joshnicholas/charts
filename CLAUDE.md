@@ -5,15 +5,27 @@ embedded in posts on https://github.com/joshnicholas/lk-blog.
 
 ## How this repo is organized
 
-- `data/` — scripts that fetch raw data and save it as JSON files, plus the
-  downloaded data itself. Each script's output goes in a folder named for the
-  month it covers, e.g. `data/2025-10/`.
+- `data/` — scripts that fetch raw data, plus the downloaded data itself in
+  `data/raw/`.
 - `site/` — a SvelteKit static site. Each chart lives on its own route under
   `site/src/routes/`. The home page (`site/src/routes/+page.svelte`) is just a
   plain list of links to every chart route.
 - `site/src/lib/components/` — one component per chart type (e.g.
   `ShotMap.svelte`). A route imports a component and passes it the data it
   needs.
+
+## File naming
+
+- A chart's Python fetch script, its data file(s) in `data/raw/`, and its
+  component in `site/src/lib/components/` all start with the same
+  `%Y%m%d-` prefix — the date the chart was built — e.g.
+  `20261224-fetch_melbourne_temp_vs_average.py`,
+  `data/raw/20261224-melbourne-temp-vs-average.json`,
+  `20261224-HourlyTempBars.svelte`. The shared prefix is what ties a
+  chart's three pieces together, so Josh can tell at a glance which script
+  and component go with which data file.
+- The prefix is on the filename only — it never creates a dated subfolder.
+- Don't retroactively rename existing undated files unless asked.
 
 ## Ground rules for code in this repo
 
@@ -33,6 +45,24 @@ what it does. So:
   a second case.
 - Comments should explain *why*, not *what* — only when something isn't
   obvious just from reading the code.
+
+## Chart colour conventions
+
+- A chart's colours are never hardcoded inside the component. The route's
+  `+page.svelte` declares them as plain variables at the top of the file and
+  passes them down to the component as props (e.g. `backgroundColor`,
+  `textColor`, `redColor`, `blueColor`) — so Josh can tweak a chart's
+  palette from the page file without touching the component itself.
+- Default background colour is `#4e6d4f`. Default text/line colour is
+  white. Give the component props these defaults (e.g.
+  `backgroundColor = '#4e6d4f'`), so a page only needs to pass a colour when
+  it wants something different.
+- Marks default to an outline with no fill — a bar is a stroke-only outline,
+  not a filled shape — unless a chart specifically calls for a fill. Fill is
+  the exception that gets added on purpose, never the default.
+- Colour props don't change the "one component per chart type" rule above —
+  every new chart still starts from copying an existing component file, not
+  from branching an existing one on a colour prop.
 
 ## Git
 

@@ -1,5 +1,5 @@
 <script>
-	import HourlyTempBars from '#lib/components/HourlyTempBars.svelte';
+	import HourlyTempBars from '#lib/components/20261224-HourlyTempBars.svelte';
 	import points from '../../../../data/raw/20261224-melbourne-temp-vs-average.json';
 
 	const redColor = '#F3AAAA';

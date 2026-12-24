@@ -1,7 +1,19 @@
 <script>
-	import { Plot, Line, AxisY, Text } from 'svelteplot';
+	import { Plot, Line, AxisY, Text, setPlotDefaults } from 'svelteplot';
 
-	let { points, redColor = '#F3AAAA', blueColor = '#D1D1FF' } = $props();
+	let {
+		points,
+		backgroundColor = '#4e6d4f',
+		redColor = '#F3AAAA',
+		blueColor = '#D1D1FF'
+	} = $props();
+
+	// svelteplot's own initialWidth default is 500 — much wider than this
+	// page's 420px-max column on the mobile screens it's mostly viewed on,
+	// so the plot visibly shrinks right after load once it measures its
+	// real container. Overriding the default to a closer mobile guess
+	// keeps that first-paint jump small.
+	setPlotDefaults({ initialWidth: 360 });
 
 	// svelteplot treats a plain color string as a data field to run through
 	// its color scale, not a literal CSS color — see ShotMap.svelte for the
@@ -91,7 +103,7 @@
 	let plotHeight = $derived.by(() => Math.max(500, rows.length * 7));
 </script>
 
-<div class="hourly-temp-bars">
+<div class="hourly-temp-bars" style:background={backgroundColor}>
 	<Plot
 		height={plotHeight}
 		axes={false}
@@ -140,8 +152,8 @@
 
 <style>
 	.hourly-temp-bars {
-		background: transparent;
 		margin-top: 10px;
 		margin-bottom: 10px;
+		padding: 10px 0;
 	}
 </style>

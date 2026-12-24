@@ -1,5 +1,5 @@
 <script>
-	import { Plot, Line, AxisY, Text } from 'svelteplot';
+	import { Plot, Line, AxisY, Text, setPlotDefaults } from 'svelteplot';
 
 	let {
 		points,
@@ -11,11 +11,17 @@
 	// svelteplot normally measures its container after mount and resizes
 	// to fit — on mobile that's a visible resize right after load (and on
 	// browsers where the measurement doesn't fire reliably, the plot is
-	// left at its oversized default, causing a horizontal scrollbar). A
-	// fixed width matching PAGE_WIDTH in +page.svelte's .page column skips
-	// that measurement entirely, so the plot is the right size from the
-	// very first paint and never changes.
+	// left at its oversized default, causing a horizontal scrollbar). 328 =
+	// +page.svelte's .page column (360px) minus its 16px padding per side.
 	const PLOT_WIDTH = 328;
+
+	// The width prop below pins the <svg>'s own width attribute, but
+	// svelteplot's viewBox (the internal drawing coordinate system) is
+	// driven separately by this initialWidth default — without setting it
+	// too, everything drawn inside starts scaled for the library's own
+	// default width (500) and visibly snaps to the right scale once
+	// svelteplot measures the container after mount.
+	setPlotDefaults({ initialWidth: PLOT_WIDTH });
 
 	// svelteplot treats a plain color string as a data field to run through
 	// its color scale, not a literal CSS color — see ShotMap.svelte for the
@@ -157,6 +163,5 @@
 	.hourly-temp-bars {
 		margin-top: 10px;
 		margin-bottom: 10px;
-		padding: 10px 0;
 	}
 </style>

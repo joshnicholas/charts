@@ -14,17 +14,24 @@
 <style>
 	:global(body) {
 		margin: 0;
-		overflow-x: hidden;
 	}
 
-	/* Fixed, not max-width: the chart inside (20261224-HourlyTempBars.svelte)
-	   is a matching fixed width rather than measuring its container, so this
-	   has to stay put rather than shrinking/growing with the viewport. */
+	/* 360px to match the chart's fixed PLOT_WIDTH inside (see
+	   20261224-HourlyTempBars.svelte): the chart measures this column once
+	   and never again, so the column has to actually stay that width on
+	   every screen rather than shrinking to fit — a viewport narrower than
+	   360px scrolls horizontally to see the rest, same as it would for any
+	   fixed-width content, instead of forcing a reflow that would bring the
+	   resize jump back just on small screens. */
 	.page {
 		width: 360px;
 		box-sizing: border-box;
 		min-height: 100vh;
 		margin: 0 auto;
 		padding: 0 16px;
+		/* Without this, the chart's own top margin collapses through .page
+		   (which has no padding-top/border to stop it) and escapes into the
+		   body above .page's box — adding height nothing else accounts for. */
+		display: flow-root;
 	}
 </style>

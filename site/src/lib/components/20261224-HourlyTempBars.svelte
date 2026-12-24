@@ -1,5 +1,5 @@
 <script>
-	import { Plot, Line, AxisY, Text, setPlotDefaults } from 'svelteplot';
+	import { Plot, Line, AxisY, Text } from 'svelteplot';
 
 	let {
 		points,
@@ -8,12 +8,14 @@
 		blueColor = '#D1D1FF'
 	} = $props();
 
-	// svelteplot's own initialWidth default is 500 — much wider than this
-	// page's 420px-max column on the mobile screens it's mostly viewed on,
-	// so the plot visibly shrinks right after load once it measures its
-	// real container. Overriding the default to a closer mobile guess
-	// keeps that first-paint jump small.
-	setPlotDefaults({ initialWidth: 360 });
+	// svelteplot normally measures its container after mount and resizes
+	// to fit — on mobile that's a visible resize right after load (and on
+	// browsers where the measurement doesn't fire reliably, the plot is
+	// left at its oversized default, causing a horizontal scrollbar). A
+	// fixed width matching PAGE_WIDTH in +page.svelte's .page column skips
+	// that measurement entirely, so the plot is the right size from the
+	// very first paint and never changes.
+	const PLOT_WIDTH = 328;
 
 	// svelteplot treats a plain color string as a data field to run through
 	// its color scale, not a literal CSS color — see ShotMap.svelte for the
@@ -105,6 +107,7 @@
 
 <div class="hourly-temp-bars" style:background={backgroundColor}>
 	<Plot
+		width={PLOT_WIDTH}
 		height={plotHeight}
 		axes={false}
 		marginLeft={50}

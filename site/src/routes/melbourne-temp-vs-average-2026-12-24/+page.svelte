@@ -14,10 +14,15 @@
 <style>
 	:global(body) {
 		margin: 0;
+		overflow-x: hidden;
 	}
 
+	/* Fixed, not max-width: the chart inside (20261224-HourlyTempBars.svelte)
+	   is a matching fixed width rather than measuring its container, so this
+	   has to stay put rather than shrinking/growing with the viewport. */
 	.page {
-		max-width: 420px;
+		width: 360px;
+		box-sizing: border-box;
 		min-height: 100vh;
 		margin: 0 auto;
 		padding: 0 16px;

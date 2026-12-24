@@ -16,17 +16,18 @@
 		margin: 0;
 	}
 
-	/* 360px to match the chart's fixed PLOT_WIDTH inside (see
-	   20261224-HourlyTempBars.svelte): the chart measures this column once
-	   and never again, so the column has to actually stay that width on
-	   every screen rather than shrinking to fit — a viewport narrower than
-	   360px scrolls horizontally to see the rest, same as it would for any
-	   fixed-width content, instead of forcing a reflow that would bring the
-	   resize jump back just on small screens. */
+	/* 360px wide, and however tall the chart (a fixed, data-driven height —
+	   see plotHeight in 20261224-HourlyTempBars.svelte) plus its margins
+	   turns out to be. No viewport units: the embedding iframe has a fixed
+	   height of its own (see the blog embed), and 100vh inside a real
+	   iframe on mobile Safari has a long history of resolving against the
+	   outer page's viewport rather than the iframe's own box, which is a
+	   likely source of a stray scrollbar that no desktop browser (including
+	   WebKit) reproduces. A screen smaller than this column scrolls to see
+	   the rest, same as any other fixed-size content. */
 	.page {
 		width: 360px;
 		box-sizing: border-box;
-		min-height: 100vh;
 		margin: 0 auto;
 		padding: 0 16px;
 		/* Without this, the chart's own top margin collapses through .page

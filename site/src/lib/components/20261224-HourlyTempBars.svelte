@@ -111,13 +111,23 @@
 	let plotHeight = $derived.by(() => Math.max(500, rows.length * 7));
 </script>
 
+<!-- Every chart in this repo uses Open Sans — see CLAUDE.md. -->
+<svelte:head>
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+	<link
+		href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap"
+		rel="stylesheet"
+	/>
+</svelte:head>
+
 <div class="hourly-temp-bars" style:background={backgroundColor}>
 	<Plot
 		width={PLOT_WIDTH}
 		height={plotHeight}
 		axes={false}
 		marginLeft={50}
-		marginRight={55}
+		marginRight={60}
 		marginTop={10}
 		marginBottom={10}
 		x={{ domain: temperatureDomain }}
@@ -161,6 +171,7 @@
 
 <style>
 	.hourly-temp-bars {
+		font-family: 'Open Sans', sans-serif;
 		margin-top: 10px;
 		margin-bottom: 10px;
 	}

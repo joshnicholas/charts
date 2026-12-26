@@ -1,8 +1,7 @@
 <script>
 	import ChartPage from '#lib/components/ChartPage.svelte';
 	import RainBars from '#lib/components/20261227-RainBars.svelte';
-
-	let { data } = $props();
+	import { rows, fetchedAt } from '../../../../data/raw/20261227-melbourne-rain.json';
 
 	const backgroundColor = '#4e6d4f';
 	const blueColor = '#D1D1FF';
@@ -28,7 +27,7 @@
 			<span><span class="swatch" style:background={whiteColor}></span> Chance of rain (%)</span>
 		{/snippet}
 
-		<RainBars rows={data.rows} {blueColor} {whiteColor} />
+		<RainBars {rows} {blueColor} {whiteColor} />
 
 		{#snippet notes()}
 			Past hours show rain actually recorded; later hours are forecast, with no
@@ -41,6 +40,7 @@
 			>
 			and
 			<a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+			<br />Last updated {fetchedAt}
 		{/snippet}
 	</ChartPage>
 </div>

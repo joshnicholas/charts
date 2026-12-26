@@ -101,6 +101,16 @@
 	);
 </script>
 
+<!-- Every chart in this repo uses Open Sans — see CLAUDE.md. -->
+<svelte:head>
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+	<link
+		href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap"
+		rel="stylesheet"
+	/>
+</svelte:head>
+
 <div class="filters">
 	<label>
 		Player
@@ -150,9 +160,11 @@
 <style>
 	.shot-map {
 		background: transparent;
+		font-family: 'Open Sans', sans-serif;
 	}
 
 	.filters {
+		font-family: 'Open Sans', sans-serif;
 		display: flex;
 		gap: 1rem;
 		margin-bottom: 1rem;

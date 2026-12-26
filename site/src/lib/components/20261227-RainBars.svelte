@@ -1,5 +1,5 @@
 <script>
-	import { Plot, Line, Dot, Text, AxisY, setPlotDefaults } from 'svelteplot';
+	import { Plot, Line, Text, AxisY, setPlotDefaults } from 'svelteplot';
 
 	let { rows, blueColor = '#D1D1FF', whiteColor = 'white' } = $props();
 
@@ -66,78 +66,43 @@
 			.map((r) => ({ ...r, tip: r.probability / 100, label: `${Math.round(r.probability)}%` }))
 	);
 
-	// Time runs top (midnight) to bottom (midnight) — reverse flips
-	// svelteplot's default (low domain value at the bottom) rather than a
-	// flipped domain array, same as 20261224-HourlyTempBars.svelte.
-	const hourDomain = [-0.5, 23.5];
+	// Time runs top (6am) to bottom (6pm) — reverse flips svelteplot's
+	// default (low domain value at the bottom) rather than a flipped domain
+	// array, same as 20261224-HourlyTempBars.svelte.
+	const hourDomain = [5.5, 18.5];
 	const MARGIN_TOP = 24;
 	const MARGIN_BOTTOM = 24;
 
-	// Was 580 — shortened by 32px so the extra clearance from the blog's
-	// fixed bottom nav comes out of the chart's own height instead of
-	// ChartPage adding a matching bottom padding (which would grow the
-	// page's total height instead of just reshuffling it). See
-	// paddingBottom in melbourne-rain-2026-12-27/+page.svelte.
-	const plotHeight = 548;
+	// Scaled down from the old midnight-to-midnight version's 548px (over a
+	// 24-hour domain) to keep the same ~21px-per-hour row spacing over this
+	// chart's narrower 13-hour (6am-6pm) domain, rather than stretching the
+	// same bars out over the old, now-too-tall plot height.
+	const plotHeight = 320;
 
-	// The centre line breaks for a small gap exactly between the last
-	// observed hour and the first forecast hour — computed from the rows
-	// themselves (not hardcoded), so the gap moves forward on its own as
-	// more of the day becomes observed between rebuilds. No gap at all if
-	// every hour (or no hour) is observed, since there's no boundary to mark.
-	let firstForecastIndex = $derived(rows.findIndex((r) => !r.observed));
-	let hasBoundary = $derived(firstForecastIndex > 0 && firstForecastIndex < rows.length);
-	let boundary = $derived(firstForecastIndex - 0.5);
+	// The centre line used to break for a small gap with a "now" marker at
+	// the observed/forecast boundary, but that only makes sense for a chart
+	// that's actually live — this one now renders from a static data
+	// snapshot (see data/20261227-fetch_melbourne_rain.py), so a "now" dot
+	// would just show whatever hour the data happened to be fetched at,
+	// not the real current time. Worth bringing back if this chart goes
+	// back to fetching live.
+	const centerLine = [
+		{ hoursFromStart: 5.5, value: 0 },
+		{ hoursFromStart: 18.5, value: 0 }
+	];
 
-	// This plot's own y scale, worked out the same way svelteplot works out
-	// its internal linear scale (range span ÷ domain span): drawable height
-	// (plotHeight minus the margins) over the domain's span. reverse:true on
-	// the Plot's y scale flips *direction*, not this magnitude, and the gap
-	// below is a symmetric offset either side of the boundary, so the
-	// reversal doesn't need special-casing here. Both inputs are constant
-	// for this component, so this only has to be worked out once, not
-	// measured live — but it has to go through this, not a guessed domain
-	// offset, or the gap/marker size would drift if plotHeight, the margins,
-	// or hourDomain ever change.
-	const PX_PER_HOUR = (plotHeight - MARGIN_TOP - MARGIN_BOTTOM) / (hourDomain[1] - hourDomain[0]);
-
-	const GAP_PX = 10;
-	const halfGap = GAP_PX / PX_PER_HOUR / 2;
-
-	let centerLineBefore = $derived.by(() => [
-		{ hoursFromStart: -0.5, value: 0 },
-		{ hoursFromStart: hasBoundary ? boundary - halfGap : 23.5, value: 0 }
-	]);
-	let centerLineAfter = $derived.by(() =>
-		hasBoundary
-			? [
-					{ hoursFromStart: boundary + halfGap, value: 0 },
-					{ hoursFromStart: 23.5, value: 0 }
-				]
-			: []
-	);
-
-	// Marks "now" in the gap between the two line segments above — a
-	// stroke-only circle (no fill) the same width as the centre line, sized
-	// (radius = half the gap, in the same pixels the gap itself is measured
-	// in) so its border exactly touches both line ends rather than
-	// overlapping or leaving a visible seam.
-	const noFill = { value: 'none', scale: null };
-	let currentHourMarker = $derived.by(() => (hasBoundary ? [{ hoursFromStart: boundary, value: 0 }] : []));
-
-	const topLabel = [{ hoursFromStart: -0.5, value: 0, label: 'Midnight' }];
-	const bottomLabel = [{ hoursFromStart: 23.5, value: 0, label: 'Midnight' }];
+	const topLabel = [{ hoursFromStart: 5.5, value: 0, label: '6am' }];
+	const bottomLabel = [{ hoursFromStart: 18.5, value: 0, label: '6pm' }];
 
 	// A few hour-of-day landmarks down the left edge, same spot a regular
 	// axis would use — separate from the per-bar mm labels, which sit next
-	// to each bar's own tip instead of at a fixed x position.
-	const hourTicks = [6, 9, 12, 15, 18];
+	// to each bar's own tip instead of at a fixed x position. 6am/6pm aren't
+	// repeated here since they're already the top/bottom labels above.
+	const hourTicks = [9, 12, 15];
 	const hourTickLabels = new Map([
-		[6, '6am'],
 		[9, '9am'],
 		[12, 'noon'],
-		[15, '3pm'],
-		[18, '6pm']
+		[15, '3pm']
 	]);
 	const hourTickFormat = (h) => hourTickLabels.get(h) ?? '';
 </script>
@@ -159,25 +124,10 @@
 			title={false}
 			stroke={white}
 			fill={white}
-			fontFamily="Open Sans, sans-serif"
 			tickFontSize="0.6875em"
 		/>
 
-		<Line data={centerLineBefore} x="value" y="hoursFromStart" stroke={white} strokeWidth={2} />
-		{#if centerLineAfter.length}
-			<Line data={centerLineAfter} x="value" y="hoursFromStart" stroke={white} strokeWidth={2} />
-		{/if}
-		{#if currentHourMarker.length}
-			<Dot
-				data={currentHourMarker}
-				x="value"
-				y="hoursFromStart"
-				r={GAP_PX / 2}
-				stroke={white}
-				fill={noFill}
-				strokeWidth={2}
-			/>
-		{/if}
+		<Line data={centerLine} x="value" y="hoursFromStart" stroke={white} strokeWidth={2} />
 
 		<Line data={rainBars} x="value" y="hoursFromStart" z="barId" fill={blue} stroke={blue} />
 		<Line data={probabilityBars} x="value" y="hoursFromStart" z="barId" fill={white} stroke={white} />
@@ -190,7 +140,6 @@
 			dx={-6}
 			textAnchor="end"
 			fill={white}
-			fontFamily="Open Sans, sans-serif"
 			fontSize="0.6875em"
 		/>
 		<Text
@@ -201,7 +150,6 @@
 			dx={6}
 			textAnchor="start"
 			fill={white}
-			fontFamily="Open Sans, sans-serif"
 			fontSize="0.6875em"
 		/>
 
@@ -213,7 +161,6 @@
 			dy={-10}
 			textAnchor="middle"
 			fill={white}
-			fontFamily="Open Sans, sans-serif"
 			fontSize="0.875em"
 		/>
 		<Text
@@ -224,7 +171,6 @@
 			dy={10}
 			textAnchor="middle"
 			fill={white}
-			fontFamily="Open Sans, sans-serif"
 			fontSize="0.875em"
 		/>
 	</Plot>

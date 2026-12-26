@@ -3,6 +3,13 @@
 A personal repo for fetching sports data and turning it into charts, which get
 embedded in posts on https://github.com/joshnicholas/lk-blog.
 
+> [!IMPORTANT]
+> **EVERY chart uses the `Open Sans` font. No exceptions.** This applies to
+> every chart that exists now and every chart built in the future — see
+> "Typography conventions" below for exactly how to wire it up. If you're
+> building or editing a chart component and it isn't rendering in Open Sans,
+> that's a bug to fix before anything else.
+
 ## How this repo is organized
 
 - `data/` — scripts that fetch raw data, plus the downloaded data itself in
@@ -66,10 +73,31 @@ what it does. So:
 
 ## Typography conventions
 
-- A chart's default font is `'Open Sans', sans-serif` (matches the blog it
-  gets embedded in) and its default base font size is `1em`. Other text in
-  the chart is sized relative to that base (em units), not hardcoded pixel
-  values, so everything scales together if the base ever changes.
+- **Every chart uses `'Open Sans', sans-serif`. This is not optional, and it
+  is not a per-chart style choice — it's a repo-wide requirement**, so charts
+  look consistent with each other and with the blog they get embedded in
+  (which also uses Open Sans). A new chart component is not finished until
+  it's wired up to Open Sans, the same way it isn't finished without colours
+  as props.
+- Wiring it up takes two things in the chart's component file (not the
+  route's `+page.svelte` — unlike colours, this isn't something a page should
+  need to opt into):
+  1. A `<svelte:head>` block that loads the font from Google Fonts
+     (preconnect to `fonts.googleapis.com` and `fonts.gstatic.com`, then the
+     `css2?family=Open+Sans:wght@400;500;600;700&display=swap` stylesheet
+     link). Copy this straight from an existing chart component (e.g.
+     `20261227-RainBars.svelte` or `ChartPage.svelte`) rather than retyping
+     it.
+  2. `font-family: 'Open Sans', sans-serif;` on the component's root CSS
+     class. That's enough on its own — SVG `<text>` elements (svelteplot's
+     `Text`/`AxisY`/etc. marks) inherit `font-family` from their ancestors via
+     the normal CSS cascade exactly like HTML text does, confirmed by
+     checking a mark's computed style with and without an explicit
+     `fontFamily` prop. Don't add a per-mark `fontFamily` prop as well —
+     it's redundant once the root class has it.
+- Default base font size is `1em`. Other text in the chart is sized relative
+  to that base (em units), not hardcoded pixel values, so everything scales
+  together if the base ever changes.
 
 ## Git
 

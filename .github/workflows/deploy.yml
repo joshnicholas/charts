@@ -17,6 +17,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Needs to push to the pages-cache branch (see "Merge" step below).
+    permissions:
+      contents: write
     steps:
       - name: Check out repo
         uses: actions/checkout@v4
@@ -36,10 +39,65 @@ jobs:
         run: npm run build
         working-directory: site
 
+      # Every chart shares one set of dependencies (Svelte, svelteplot, etc.),
+      # so bumping them for a new chart would otherwise recompile *every*
+      # route, old and new alike — silently changing how an already-published
+      # chart (sitting in a real blog post right now) renders, with no source
+      # change of its own. pages-cache is a permanent, append-only branch
+      # that fixes this: once a chart's output is in it, this step never
+      # overwrites that file again, no matter what a later build would have
+      # produced for that same path. Only the site's own shell (the gallery
+      # home page and the few files below it depends on) is exempt, since
+      # that's meant to reflect the current build, not freeze at first
+      # publish like a chart does.
+      - name: Check out pages-cache (creating it on the first-ever deploy)
+        run: |
+          set -e
+          git fetch origin pages-cache 2>/dev/null || true
+          if git show-ref --verify --quiet refs/remotes/origin/pages-cache; then
+            git worktree add ../pages-cache -B pages-cache origin/pages-cache
+          else
+            git worktree add --detach ../pages-cache HEAD
+            cd ../pages-cache
+            git checkout --orphan pages-cache
+            git rm -rf . > /dev/null
+          fi
+
+      - name: Merge this build into pages-cache, without touching already-published charts
+        run: |
+          set -e
+          BUILD=site/build
+          CACHE=../pages-cache
+
+          # Add-only: a path that's already in pages-cache (a chart's own
+          # .html file, or a content-hashed chunk under _app/immutable/) is
+          # left exactly as it was. A path that isn't there yet (a brand new
+          # chart, or a chunk no existing chart happens to reference) is
+          # copied in.
+          rsync -a --ignore-existing "$BUILD"/ "$CACHE"/
+
+          # The exception: the site's own shell always reflects this build,
+          # since (unlike a chart) it's not something that should freeze the
+          # first time it's published.
+          rsync -a "$BUILD"/index.html "$CACHE"/index.html
+          rsync -a "$BUILD"/robots.txt "$CACHE"/robots.txt
+          rsync -a --delete "$BUILD"/screenshots/ "$CACHE"/screenshots/
+          [ -f "$BUILD"/_app/version.json ] && rsync -a "$BUILD"/_app/version.json "$CACHE"/_app/version.json
+
+      - name: Commit and push pages-cache
+        run: |
+          set -e
+          cd ../pages-cache
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "Nothing new to cache" || git commit -m "Update pages cache"
+          git push origin HEAD:pages-cache
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: site/build
+          path: ../pages-cache
 
   deploy:
     needs: build

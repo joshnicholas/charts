@@ -1,0 +1,83 @@
+{
+  "fetchedAt": "8am 27/12/26",
+  "rows": [
+    {
+      "hoursFromStart": 6,
+      "rain": 0.0,
+      "probability": null,
+      "observed": true
+    },
+    {
+      "hoursFromStart": 7,
+      "rain": 0.0,
+      "probability": null,
+      "observed": true
+    },
+    {
+      "hoursFromStart": 8,
+      "rain": 0.0,
+      "probability": null,
+      "observed": true
+    },
+    {
+      "hoursFromStart": 9,
+      "rain": 0.0,
+      "probability": 3.0,
+      "observed": false
+    },
+    {
+      "hoursFromStart": 10,
+      "rain": 0.0,
+      "probability": 7.0,
+      "observed": false
+    },
+    {
+      "hoursFromStart": 11,
+      "rain": 0.0,
+      "probability": 16.0,
+      "observed": false
+    },
+    {
+      "hoursFromStart": 12,
+      "rain": 0.2,
+      "probability": 35.0,
+      "observed": false
+    },
+    {
+      "hoursFromStart": 13,
+      "rain": 0.2,
+      "probability": 59.0,
+      "observed": false
+    },
+    {
+      "hoursFromStart": 14,
+      "rain": 0.1,
+      "probability": 71.0,
+      "observed": false
+    },
+    {
+      "hoursFromStart": 15,
+      "rain": 0.0,
+      "probability": 62.0,
+      "observed": false
+    },
+    {
+      "hoursFromStart": 16,
+      "rain": 0.0,
+      "probability": 43.0,
+      "observed": false
+    },
+    {
+      "hoursFromStart": 17,
+      "rain": 0.0,
+      "probability": 25.0,
+      "observed": false
+    },
+    {
+      "hoursFromStart": 18,
+      "rain": 0.0,
+      "probability": 14.0,
+      "observed": false
+    }
+  ]
+}

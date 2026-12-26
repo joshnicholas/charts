@@ -64,6 +64,13 @@ what it does. So:
   every new chart still starts from copying an existing component file, not
   from branching an existing one on a colour prop.
 
+## Typography conventions
+
+- A chart's default font is `'Open Sans', sans-serif` (matches the blog it
+  gets embedded in) and its default base font size is `1em`. Other text in
+  the chart is sized relative to that base (em units), not hardcoded pixel
+  values, so everything scales together if the base ever changes.
+
 ## Git
 
 Claude should never run `git add` / `git commit` / `git push` in this repo
@@ -71,6 +78,8 @@ unless Josh explicitly asks for it in that message.
 
 ## CSS rules
 
+- No `text-align: justify`. Leave text at the browser's default (left-aligned)
+  unless specifically asked for justified text.
 - No `border-radius`. Leave it unset rather than `0` unless a browser default
   would otherwise round something (e.g. a native `<input type="range">`
   thumb needs an explicit reset).

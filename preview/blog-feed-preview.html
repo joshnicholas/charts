@@ -1,0 +1,350 @@
+<!doctype html>
+<!--
+	A static, standalone copy of lk-blog's feed look (colours, fonts, layout,
+	post/entry markup), for checking how a chart's iframe embed actually sits
+	inside a real feed — above and below other entries, at the blog's real
+	iframe size — without needing lk-blog itself running. Not part of the
+	SvelteKit site; open this file directly in a browser.
+
+	To preview a chart: run `npm run dev` in site/ (default port 5173). If
+	your dev server picks a different port, update the iframe src below to
+	match. Swap the iframe's src/route for whichever chart you're checking.
+
+	No height is hardcoded anywhere here — the iframe's height is set live,
+	to whatever the chart itself reports (see the postMessage effect in
+	ChartPage.svelte), and the iframe auto-reloads every couple of seconds so
+	edits to the chart's source show up without you touching this file.
+-->
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Feed preview — Josh Nicholas</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap"
+			rel="stylesheet"
+		/>
+		<style>
+			/* Copied from lk-blog's src/app.css / theme.js — keep in sync by eye
+			   if the blog's palette changes. */
+			:root {
+				--accent-color: #ffbb95;
+				--bg: #4e6d4f;
+				--fg: var(--accent-color);
+				--bar-font-size: 0.9rem;
+			}
+
+			html {
+				height: 100%;
+				font-family: 'Open Sans', sans-serif;
+				font-size: 1rem;
+			}
+
+			body {
+				min-height: 100vh;
+				margin: 0;
+				background-color: var(--bg);
+				color: var(--fg);
+			}
+
+			a {
+				color: white;
+				text-decoration: underline;
+				text-underline-offset: 0.2em;
+			}
+
+			p {
+				margin-bottom: 1rem;
+			}
+
+			/* lk-blog's +layout.svelte wrapper: px-5 pb-5 pt-2, then a centred
+			   max-w-[800px] column. */
+			.page {
+				padding: 0 1.25rem 1.25rem;
+				padding-top: 0.5rem;
+				box-sizing: border-box;
+			}
+
+			.column {
+				margin: 0 auto;
+				max-width: 800px;
+				width: 100%;
+				display: flex;
+				flex-direction: column;
+				min-height: calc(100vh - 1.75rem);
+			}
+
+			.content {
+				flex: 1 1 0%;
+				padding-bottom: 6rem;
+			}
+
+			/* TopBar mockup — same colours/border as lk-blog's sticky search
+			   bar; the controls are non-functional, just for the visual. */
+			.top-bar {
+				position: sticky;
+				top: 0;
+				z-index: 30;
+				margin-top: -0.5rem;
+				background: var(--bg);
+				border-bottom: 2px solid var(--accent-color);
+				padding-bottom: 0.5rem;
+				font-size: var(--bar-font-size);
+			}
+
+			.top-bar .row {
+				display: flex;
+				align-items: center;
+				gap: 0.75rem;
+				min-height: calc(0.5rem + var(--bar-font-size) * 1.5);
+			}
+
+			.top-bar select,
+			.top-bar input {
+				font: inherit;
+				color: var(--accent-color);
+				background: transparent;
+				border: none;
+				padding-top: 0.5rem;
+				line-height: 1.5;
+			}
+
+			.top-bar select {
+				border-bottom: 1px solid var(--accent-color);
+			}
+
+			.top-bar input {
+				flex: 1 1 auto;
+				min-width: 0;
+				outline: none;
+			}
+
+			.top-bar input::placeholder {
+				color: inherit;
+				opacity: 0.7;
+			}
+
+			h2.day-heading {
+				margin: 2rem auto 0.75rem;
+				text-align: center;
+				font-size: 1rem;
+				opacity: 0.6;
+			}
+
+			.entries {
+				margin: 0 auto;
+				text-align: left;
+			}
+
+			.run-block:not(:last-child) {
+				margin-bottom: 1rem;
+			}
+
+			.run-block:not(:last-child)::after {
+				content: '';
+				display: block;
+				width: 50%;
+				margin: 1.5rem auto 0;
+				border-bottom: 1px solid var(--accent-color);
+				opacity: 0.6;
+			}
+
+			.entry-row {
+				position: relative;
+				margin-bottom: 0.5rem;
+				padding-left: 1.5rem;
+				box-sizing: border-box;
+				font-size: 0.9rem;
+			}
+
+			.entry-row::before {
+				content: '•';
+				position: absolute;
+				left: 0;
+				top: -0.1em;
+				font-size: 1.6em;
+				line-height: 1;
+			}
+
+			.entry-outlet {
+				color: white;
+			}
+
+			.entry-date {
+				opacity: 0.6;
+				text-decoration: none;
+			}
+
+			/* Post.svelte — text-align: justify dropped from the real blog's
+			   version; this repo's own convention (see CLAUDE.md) is to leave
+			   text unjustified unless asked for. */
+			article {
+				margin-bottom: 2rem;
+				position: relative;
+			}
+
+			article p {
+				margin-bottom: 1rem;
+			}
+
+			article p:last-child {
+				margin-bottom: 0;
+			}
+
+			.date-wrapper {
+				text-align: center;
+				margin-top: 1rem;
+			}
+
+			.post-date {
+				color: var(--accent-color);
+				opacity: 0.8;
+				font-weight: bold;
+				font-size: 0.875em;
+			}
+
+			/* Nav mockup — fixed bottom bar, same as lk-blog's nav.svelte in its
+			   'down' orientation. */
+			.nav-wrap {
+				position: fixed;
+				left: 0;
+				right: 0;
+				bottom: 0;
+				z-index: 30;
+				padding-bottom: 0.5rem;
+				text-align: center;
+				background: var(--bg);
+			}
+
+			.navblock {
+				display: inline-block;
+				border-top: 2px solid var(--accent-color);
+				padding-top: 0.5rem;
+			}
+
+			.navlinks {
+				display: flex;
+				justify-content: center;
+				flex-wrap: wrap;
+				gap: 1.1rem;
+				list-style: none;
+				padding: 0;
+				margin: 0;
+				font-size: var(--bar-font-size);
+			}
+
+			.navlinks a {
+				font-weight: 600;
+				color: var(--accent-color);
+				text-decoration: none;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="page">
+			<div class="column">
+				<div class="content">
+					<div class="top-bar">
+						<div class="row">
+							<select disabled>
+								<option>all</option>
+							</select>
+							<input type="text" placeholder="Search links…" disabled />
+						</div>
+					</div>
+
+					<h2 class="day-heading">Today</h2>
+
+					<div class="run-block">
+						<div class="entries">
+							<div class="entry-row">
+								<span>Melbourne's wettest December in a decade, apparently</span>
+								<span> - </span><a class="entry-outlet" href="#" onclick="return false">theage.com.au</a
+								><span class="entry-date"> · 27/12/2026</span>
+							</div>
+							<div class="entry-row">
+								<span>A good thread on how BOM forecasts actually get made</span>
+								<span> - </span><a class="entry-outlet" href="#" onclick="return false">twitter.com</a
+								><span class="entry-date"> · 27/12/2026</span>
+							</div>
+						</div>
+					</div>
+
+					<div class="run-block">
+						<div class="entries">
+							<article>
+								<div>
+									<p>It's been on-and-off rain all day, so here's today's hourly picture.</p>
+
+									<!-- Styled the same as the real embed in
+										src/posts/24122026091739.html in lk-blog: width:100% up to
+										max-width:420px. No height attribute — it's set by the
+										script at the bottom of this file, from the height the
+										chart itself reports, so it's never a stale guess. -->
+									<iframe
+										id="chart-frame"
+										src="http://localhost:5173/melbourne-rain-2026-12-27"
+										width="100%"
+										style="border: none; max-width: 420px; display: block; margin: 0 auto"
+									></iframe>
+
+									<p>
+										Data from the
+										<a href="http://www.bom.gov.au/" target="_blank" rel="noopener noreferrer">BOM</a>
+										via <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+									</p>
+								</div>
+								<div class="date-wrapper">
+									<small class="post-date">27 December</small>
+								</div>
+							</article>
+						</div>
+					</div>
+
+					<div class="run-block">
+						<div class="entries">
+							<div class="entry-row">
+								<span>Nice little explainer on how UV index is calculated</span>
+								<span> - </span><a class="entry-outlet" href="#" onclick="return false">abc.net.au</a
+								><span class="entry-date"> · 26/12/2026</span>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="nav-wrap">
+					<div class="navblock">
+						<ul class="navlinks">
+							<li><a href="#" onclick="return false">scribbles</a></li>
+							<li><a href="#" onclick="return false">blog</a></li>
+							<li><a href="#" onclick="return false">journalism</a></li>
+							<li><a href="#" onclick="return false">about</a></li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<script>
+			// Sizes the iframe to whatever height the chart page itself last
+			// reported (see the postMessage effect in ChartPage.svelte) —
+			// nothing here is a fixed/guessed number.
+			const chartFrame = document.getElementById('chart-frame');
+			window.addEventListener('message', (event) => {
+				if (event.source === chartFrame.contentWindow && event.data?.type === 'chart-page-height') {
+					chartFrame.style.height = event.data.height + 'px';
+				}
+			});
+
+			// Reloads the iframe every couple of seconds so edits to the chart's
+			// source show up here without a manual refresh. A cache-busting
+			// query param forces an actual re-fetch rather than a cached copy.
+			const baseSrc = chartFrame.src;
+			setInterval(() => {
+				chartFrame.src = baseSrc + (baseSrc.includes('?') ? '&' : '?') + '_t=' + Date.now();
+			}, 2000);
+		</script>
+	</body>
+</html>

@@ -13,6 +13,11 @@
 			href: '/melbourne-temp-vs-average-2026-12-24',
 			title: 'Melbourne temperature vs average, 2026-12-24 (hourly bars)',
 			image: 'screenshots/melbourne-temp-vs-average-2026-12-24.png'
+		},
+		{
+			href: '/melbourne-rain-2026-12-27',
+			title: 'Melbourne rain, 2026-12-27 (hourly bars)',
+			image: 'screenshots/melbourne-rain-2026-12-27.png'
 		}
 	];
 </script>

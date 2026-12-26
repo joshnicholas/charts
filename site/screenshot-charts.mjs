@@ -11,7 +11,8 @@ const BASE_URL = `http://localhost:${PORT}`;
 // Keep this list in sync with the chart list in src/routes/+page.svelte.
 const charts = [
 	{ slug: 'celtics-pistons-2026-10-20', selector: '.shot-map' },
-	{ slug: 'melbourne-temp-vs-average-2026-12-24', selector: '.hourly-temp-bars' }
+	{ slug: 'melbourne-temp-vs-average-2026-12-24', selector: '.hourly-temp-bars' },
+	{ slug: 'melbourne-rain-2026-12-27', selector: '.chart-page' }
 ];
 
 mkdirSync('static/screenshots', { recursive: true });

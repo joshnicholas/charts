@@ -10,6 +10,11 @@
 	// Newest first.
 	const charts = [
 		{
+			href: '/steve-smith-wagon-wheel-2026-12-28',
+			title: "Steve Smith's catches, 2026-12-28 (wagon wheel)",
+			image: 'screenshots/steve-smith-wagon-wheel-2026-12-28.png'
+		},
+		{
 			href: '/melbourne-rain-2026-12-27',
 			title: 'Melbourne rain, 2026-12-27 (hourly bars)',
 			image: 'screenshots/melbourne-rain-2026-12-27.png'

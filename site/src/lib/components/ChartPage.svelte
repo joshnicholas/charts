@@ -6,12 +6,14 @@
 	let {
 		backgroundColor = '#4e6d4f',
 		textColor = 'white',
-		paddingTop = 48,
+		paddingTop = 16,
 		paddingBottom = 16,
 		paddingHorizontal = 16,
 		heading,
 		subheading,
 		legend,
+		xAxisLabel,
+		yAxisLabel,
 		notes,
 		sources,
 		children
@@ -73,6 +75,13 @@
 
 	{@render children()}
 
+	{#if xAxisLabel}
+		<p class="x-axis-label">{@render xAxisLabel()}</p>
+	{/if}
+	{#if yAxisLabel}
+		<p class="y-axis-label">{@render yAxisLabel()}</p>
+	{/if}
+
 	{#if notes}
 		<p class="notes">{@render notes()}</p>
 	{/if}
@@ -85,12 +94,6 @@
 	.chart-page {
 		font-family: 'Open Sans', sans-serif;
 		font-size: 1em;
-		/* paddingTop is bigger than the sides by default so the card doesn't
-		   butt up against the blog's sticky top bar. paddingBottom stays at
-		   the baseline — extra clearance from the fixed bottom nav comes out
-		   of the chart's own height instead (see plotHeight in
-		   20261227-RainBars.svelte), so it doesn't also grow the page's
-		   total height. */
 	}
 
 	h1 {
@@ -106,11 +109,22 @@
 	}
 
 	.legend {
-		margin: 0 0 0.75em;
+		margin: 0 0 0.25em;
 		font-size: 0.75em;
 		display: flex;
 		gap: 0.75em;
 		flex-wrap: wrap;
+	}
+
+	/* Plain placeholder styling, same scale as .notes — positioning (e.g.
+	   rotating .y-axis-label to sit alongside the chart) is left for Josh to
+	   set per-chart, since it depends on each chart's own layout. */
+	.x-axis-label,
+	.y-axis-label {
+		margin: 0.5em 0 0;
+		font-size: 0.75em;
+		opacity: 0.85;
+		text-align: center;
 	}
 
 	.notes {

@@ -3,13 +3,17 @@
 
 	let { rows, blueColor = '#D1D1FF', whiteColor = 'white' } = $props();
 
-	// Unlike 20261224-HourlyTempBars.svelte, this chart's embed isn't a fixed
-	// width — the blog's iframe is `width:100%` up to `max-width:420px` (see
-	// src/posts/24122026091739.html in lk-blog) — so the <Plot> below is
-	// deliberately left without its own `width` prop, letting svelteplot
-	// measure the real container and resize to fit it (its normal default
-	// behaviour). initialWidth is just the pre-measurement SSR guess.
-	setPlotDefaults({ initialWidth: 388 });
+	// No client JS runs on this site (see +layout.ts), so this is the chart's
+	// permanent, fixed pixel size — svelteplot never re-measures its real
+	// container and snaps to it after load, which used to be the visible
+	// "chart loads then resizes" jump. It's deliberately narrower than the
+	// real embed's full column (which runs up to ~320-360px once the blog's
+	// own page padding and ChartPage's padding are subtracted, measured on
+	// real phone widths) — sized to fit even a narrow ~360px-wide Android
+	// screen, so .rain-bars just centers whatever's left over on a wider one
+	// instead of this overflowing it.
+	const PLOT_WIDTH = 280;
+	setPlotDefaults({ initialWidth: PLOT_WIDTH });
 
 	// svelteplot treats a plain color string as a data field to run through
 	// its color scale, not a literal CSS color — see ShotMap.svelte for the
@@ -109,6 +113,7 @@
 
 <div class="rain-bars">
 	<Plot
+		width={PLOT_WIDTH}
 		height={plotHeight}
 		axes={false}
 		marginLeft={40}
@@ -180,5 +185,17 @@
 	.rain-bars {
 		margin-top: 10px;
 		margin-bottom: 10px;
+	}
+
+	/* Fixed pixel size (see PLOT_WIDTH/plotHeight above), centered in
+	   whatever width ChartPage's padding actually leaves — not scaled to
+	   fill it. Scaling via CSS (width:100%, height:auto) was tried and
+	   reverted: it drags the svg's height along with its width to keep the
+	   viewBox's aspect ratio, but this chart's height needs to stay fixed
+	   regardless of device width, to match the embedding iframe's own fixed
+	   height attribute in lk-blog. */
+	.rain-bars :global(svg) {
+		margin: 0 auto;
+		display: block;
 	}
 </style>

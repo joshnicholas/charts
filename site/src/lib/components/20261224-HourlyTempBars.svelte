@@ -219,7 +219,7 @@
 			dx={6}
 			textAnchor="start"
 			fill={white}
-			fontSize={16}
+			fontSize="0.75em"
 		/>
 
 		<Text
@@ -230,7 +230,7 @@
 			dy={-20}
 			textAnchor="middle"
 			fill={white}
-			fontSize={16}
+			fontSize="0.75em"
 		/>
 		<Text
 			data={lineEnd}
@@ -240,7 +240,7 @@
 			dy={20}
 			textAnchor="middle"
 			fill={white}
-			fontSize={16}
+			fontSize="0.75em"
 		/>
 	</Plot>
 </div>

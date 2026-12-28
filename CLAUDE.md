@@ -21,6 +21,27 @@ embedded in posts on https://github.com/joshnicholas/lk-blog.
   `ShotMap.svelte`). A route imports a component and passes it the data it
   needs.
 
+## Planning a new chart
+
+Before any code gets written for a new chart — script, data file, or
+component — write a short planning doc first. Cover:
+
+- Assumptions being made (about the data, the audience, how it'll be
+  embedded, anything else being taken for granted)
+- The approach: what the chart actually shows, and how
+- Infrastructure: where the data comes from, how it's fetched/processed,
+  what it depends on
+- Pros and cons of the chosen approach
+- Alternatives considered, and why they were passed over
+- Style: the default/assumed styling and features the plan intends to
+  implement — colours, marks, layout, any animation, anything else visual —
+  stated up front so Josh can override any of it before a single line gets
+  written, rather than after the chart's already built
+
+Save it as `plans/<%Y%m%d>-<slug>.md` (same dated-prefix convention as the
+chart's other files — see "File naming" below). Josh reviews and signs off
+on the plan before any script, data file, or component gets written.
+
 ## File naming
 
 - A chart's Python fetch script, its data file(s) in `data/raw/`, and its
@@ -98,6 +119,27 @@ what it does. So:
 - Default base font size is `1em`. Other text in the chart is sized relative
   to that base (em units), not hardcoded pixel values, so everything scales
   together if the base ever changes.
+
+## Chart architecture
+
+- **The site ships zero client-side JavaScript. No exceptions.** `csr =
+  false` is set site-wide in `site/src/routes/+layout.ts` — every route is
+  pre-rendered to plain static HTML with no hydration at all. This is what
+  fixed the "chart loads then resizes" bug (svelteplot measuring its real
+  container after mount and snapping to it). Any interactivity or
+  animation a chart needs — a build-up sequence, a hover state, anything —
+  has to be done with plain CSS (`@keyframes`, `:hover`, etc.), never
+  JavaScript. A fixed-viewBox SVG that needs to scale to its container does
+  so with CSS (`width: 100%; height: auto` on the `<svg>`), the same way
+  every existing chart component already does it — never by re-measuring
+  the container in JS.
+- Every chart component needs a `maxHeight` prop that bounds only the
+  chart's own drawing area — not `ChartPage`'s surrounding furniture
+  (heading, subheading, legend, notes, sources). A real blog embed is an
+  iframe with a hardcoded height (see "no JavaScript" above — there's no
+  script to report the real height back, so it can't auto-size), and the
+  furniture's own height varies by chart and by copy, so the chart itself
+  needs to be constrainable to whatever's left of that fixed budget.
 
 ## Git
 

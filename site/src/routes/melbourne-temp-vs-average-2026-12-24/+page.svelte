@@ -20,7 +20,7 @@
 
 <div class="page">
 	<ChartPage {backgroundColor} textColor={whiteColor}>
-		{#snippet heading()}Melbourne temperature, today{/snippet}
+		<!-- {#snippet heading()}{/snippet} -->
 		{#snippet legend()}
 			<span><span class="swatch" style:background={redColor}></span> Above average</span>
 			<span><span class="swatch" style:background={blueColor}></span> Below average</span>

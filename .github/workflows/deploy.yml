@@ -108,7 +108,9 @@ jobs:
           rsync -a "$BUILD"/index.html "$CACHE"/index.html
           rsync -a "$BUILD"/robots.txt "$CACHE"/robots.txt
           rsync -a --delete "$BUILD"/screenshots/ "$CACHE"/screenshots/
-          [ -f "$BUILD"/_app/version.json ] && rsync -a "$BUILD"/_app/version.json "$CACHE"/_app/version.json
+          if [ -f "$BUILD"/_app/version.json ]; then
+            rsync -a "$BUILD"/_app/version.json "$CACHE"/_app/version.json
+          fi
 
       - name: Commit and push pages-cache
         run: |
